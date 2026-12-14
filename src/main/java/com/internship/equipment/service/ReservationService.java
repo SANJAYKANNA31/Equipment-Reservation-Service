@@ -13,6 +13,7 @@ import com.internship.equipment.repository.ReservationRepository;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
+import java.util.TreeSet;
 import java.util.UUID;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -30,8 +31,11 @@ public final class ReservationService {
     public synchronized int checkAvailability(String itemId, LocalDate startDate, LocalDate endDate) {
         EquipmentItem item = requireItem(itemId);
         validateRange(startDate, endDate);
-        long peakReserved = peakReservedQuantity(itemId, startDate, endDate);
-        return (int) Math.max(0, item.totalQuantity() - peakReserved);
+        long minimumAvailable = dailyLoads(itemId, startDate, endDate).stream()
+                .mapToLong(load -> item.totalQuantity() - load.reservedQuantity())
+                .min()
+                .orElse(item.totalQuantity());
+        return (int) Math.max(0, minimumAvailable);
     }
 
     public synchronized Reservation reserve(
@@ -39,10 +43,14 @@ public final class ReservationService {
         EquipmentItem item = requireItem(itemId);
         item.requireValidQuantity(quantity);
         validateRange(startDate, endDate);
-        long available = Math.max(0, item.totalQuantity() - peakReservedQuantity(itemId, startDate, endDate));
-        if (quantity > available) {
+        DayLoad conflict = dailyLoads(itemId, startDate, endDate).stream()
+                .filter(load -> load.reservedQuantity() + quantity > item.totalQuantity())
+                .findFirst()
+                .orElse(null);
+        if (conflict != null) {
+            int available = (int) Math.max(0, item.totalQuantity() - conflict.reservedQuantity());
             InsufficientAvailabilityException exception =
-                    new InsufficientAvailabilityException(itemId, quantity, (int) available);
+                    new InsufficientAvailabilityException(itemId, conflict.date(), quantity, available);
             LOGGER.log(Level.WARNING, "Reservation rejected for item {0}: {1}",
                     new Object[]{itemId, exception.getMessage()});
             throw exception;
@@ -74,31 +82,25 @@ public final class ReservationService {
         return itemRepository.findById(itemId).orElseThrow(() -> new ItemNotFoundException(itemId));
     }
 
-    private long peakReservedQuantity(String itemId, LocalDate startDate, LocalDate endDate) {
+    private List<DayLoad> dailyLoads(String itemId, LocalDate startDate, LocalDate endDate) {
         List<Reservation> active = reservationRepository.findAll().stream()
                 .filter(reservation -> reservation.itemId().equals(itemId))
                 .filter(reservation -> reservation.status() == ReservationStatus.ACTIVE)
                 .filter(reservation -> reservation.overlaps(startDate, endDate))
                 .toList();
-        long peak = 0;
-        for (LocalDate candidate : active.stream()
+        TreeSet<LocalDate> candidateDates = new TreeSet<>();
+        candidateDates.add(startDate);
+        active.stream()
                 .map(Reservation::startDate)
                 .filter(date -> !date.isBefore(startDate) && !date.isAfter(endDate))
-                .distinct()
-                .toList()) {
-            long reservedAtDate = active.stream()
+                .forEach(candidateDates::add);
+        return candidateDates.stream()
+                .map(candidate -> new DayLoad(candidate, active.stream()
                     .filter(reservation -> !reservation.startDate().isAfter(candidate)
                             && !reservation.endDate().isBefore(candidate))
                     .mapToLong(Reservation::quantity)
-                    .sum();
-            peak = Math.max(peak, reservedAtDate);
-        }
-        long reservedAtStart = active.stream()
-                .filter(reservation -> !reservation.startDate().isAfter(startDate)
-                        && !reservation.endDate().isBefore(startDate))
-                .mapToLong(Reservation::quantity)
-                .sum();
-        return Math.max(peak, reservedAtStart);
+                    .sum()))
+                .toList();
     }
 
     private static void validateRange(LocalDate startDate, LocalDate endDate) {
@@ -108,5 +110,8 @@ public final class ReservationService {
         if (endDate.isBefore(startDate)) {
             throw new InvalidReservationException("End date must be on or after start date");
         }
+    }
+
+    private record DayLoad(LocalDate date, long reservedQuantity) {
     }
 }
