@@ -1,5 +1,5 @@
 file_path,purpose,milestone,status
-starter-brief.txt,"Documented baseline conventions and assumptions","All","Created"
+starter-brief.txt,"Summary of authoritative CareerSwami project brief","All","Created"
 .gitignore,"Excludes Maven output and local runtime data","All","Created"
 items.csv,"Seed equipment inventory","2","Created"
 file-index.csv,"Index of project files and their milestone ownership","All","Created"

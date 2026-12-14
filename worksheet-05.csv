@@ -3,4 +3,4 @@ reliability_topic,strategy,documented_limit,verification
 "Logging","java.util.logging for reservation creation/cancellation and overbooking rejection","No user secrets logged","Observed INFO and WARNING log output during CLI/test runs"
 "Concurrent reservations","Synchronized methods on a service instance","Single JVM/service instance only","concurrentCallsCannotOverbookStock passed"
 "Persistence durability","CSV rewrite through temporary file and atomic move when supported","No cross-process lock or transaction protocol","Restart persistence test"
-"Exceptions","Meaningful domain/repository exceptions propagate to caller","CLI formats domain errors with nonzero exit status","CLI error-path check"
+"Exceptions","Meaningful domain/repository exceptions propagate to caller","CLI formats domain errors with nonzero exit status","E009-E011 show readable day-6, quantity, and date errors"

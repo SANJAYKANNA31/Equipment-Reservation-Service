@@ -1,35 +1,38 @@
-Equipment Reservation Service - Project Baseline
+Equipment Reservation Service - Authoritative Brief Summary
 
-The original workspace did not contain a starter brief, inventory, file index,
-evidence log, or worksheets. This brief is therefore the documented baseline
-created for the internship project at the user's direction; it is not a
-transcription of previously supplied requirements.
+Source
+The authoritative requirements are from CareerSwami, "Project 1 - Build a
+reservation service that cannot double-book a projector" (provided as a PDF).
+This summary supersedes the earlier provisional project baseline.
 
-Conventions
-- Java 17 and Maven; package root com.internship.equipment.
-- Dates use ISO-8601 LocalDate format: YYYY-MM-DD.
-- Inventory CSV header: item_id,name,total_quantity.
-- Reservation date ranges are inclusive. If one reservation ends on a date
-  another begins, they overlap on that date.
-- Quantities are positive whole units. A reservation is accepted only when
-  every day in its inclusive range has sufficient stock.
-- A cancelled reservation does not consume stock; cancellation is not
-  repeatable and is reported as a domain error.
-- IDs and names are nonblank. CSV values are quoted/escaped using standard
-  doubled-quote CSV rules; line breaks in values are not supported.
-- The application creates data/items.csv from the root inventory on first
-  startup and persists reservations in data/reservations.csv.
-- The service synchronizes operations within one service instance (single JVM).
-  File repositories make no multi-process locking guarantee.
+Inventory
+- P1: Projector, quantity 2
+- T1: Tripod, quantity 3
+- M1: Microphone, quantity 1
 
-Starter inventory
-See items.csv. Edit that file before first launch to customize the sample
-inventory. Existing data/items.csv is intentionally not overwritten.
+Rules
+- A reservation has an ID, item ID, positive quantity, inclusive start/end
+  dates, and status.
+- On every day in a requested range, summed active reservations plus the new
+  quantity must not exceed the item's stock.
+- Two ranges overlap exactly when newStart <= existingEnd AND
+  newEnd >= existingStart. This rule belongs in the single named
+  Reservation.overlaps method and must be documented there.
+- Quantity zero or less, end date before start date, unknown items, and
+  overbooking are refused with readable reasons.
+- Cancellation sets status to CANCELLED; every capacity query excludes it.
+- The required microphone boundary example reserves days 2-6 and then refuses
+  days 6-9 because demand on day 6 would be 2 against stock 1.
 
-Project layout
-- src/main/java: domain, repository, service, and CLI layers
-- src/test/java: JUnit 5 boundary and restart-persistence tests
-- docs/ARCHITECTURE.md: use cases, architecture, concurrency, and release notes
-- data/: runtime CSV persistence, created on first CLI execution
-- worksheet-01.csv through worksheet-06.csv and evidence-log.csv: milestone
-  records with headers established for this project baseline
+Implementation conventions
+- Java 17, Maven 3.9.11, JUnit 5.10.2; Maven plugin versions are pinned in
+  pom.xml.
+- The CLI accepts ISO-8601 LocalDate values. For the worked day-number example,
+  day N is represented by 2026-12-N (for example, day 6 is 2026-12-06).
+- items.csv is the source inventory; on first startup it seeds
+  data/items.csv. Active and cancelled reservations persist in
+  data/reservations.csv.
+- The service synchronizes operations within one JVM instance. CSV storage
+  does not provide multi-process locking.
+- AI assistance was used to develop this project. The README documents the
+  assistance and the build/tests/demo that were actually verified.

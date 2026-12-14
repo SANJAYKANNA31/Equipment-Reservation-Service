@@ -1,5 +1,5 @@
 invariant,rule,enforcement,verification
-"Item identity","ID and name are nonblank; stock is positive","EquipmentItem constructor","Inventory loaded and validated in CLI/test runs"
+"Item identity","Seed P1=2, T1=3, M1=1; IDs/names nonblank; stock positive","EquipmentItem constructor and items.csv","Exact inventory seed loaded and validated"
 "Reservation identity","Reservation, item, and user IDs are nonblank; line breaks are rejected","Reservation constructor","rejectsBlankUserId passed, including multiline value"
 "Reservation range","Dates are required and end is not before start","Reservation constructor and service","rejectsEndDateBeforeStartDate passed"
 "Reservation quantity","Quantity is positive and never exceeds available item stock","EquipmentItem and ReservationService","Quantity and overbooking tests passed"
