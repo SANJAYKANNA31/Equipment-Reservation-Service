@@ -1,12 +1,27 @@
 # Architecture and use cases
 
-## Context and assumptions
+## Requirements and domain model
 
-The initial workspace contained no starter brief or CSV inputs. The project
-baseline and conventions were therefore authored in `starter-brief.txt`.
-Equipment inventory is seeded from the root `items.csv`; date ranges are
-inclusive (`start <= day <= end`). Consequently, a reservation ending on the
-same date another begins conflicts for that date.
+The attached CareerSwami brief is authoritative. Inventory is P1 Projector
+(2), T1 Tripod (3), and M1 Microphone (1). Reservation ranges are inclusive.
+The quantities of all active reservations must be summed per item and day;
+counting reservation records is not sufficient.
+
+```text
+EquipmentItem (1) ---------------- (0..*) Reservation
+  id                                  id
+  name                                itemId
+  totalQuantity                       quantity
+                                      startDate, endDate (inclusive)
+                                      status: ACTIVE | CANCELLED
+```
+
+Overlap is `newStart <= existingEnd AND newEnd >= existingStart`. Its single
+authoritative implementation is the documented `Reservation.overlaps` method.
+The service evaluates demand at the start of the requested range and at each
+overlapping reservation start within the range. Demand can only increase at
+these dates, so this identifies the minimum availability across every day
+without iterating through arbitrarily long date ranges.
 
 ## Layers
 
@@ -14,7 +29,7 @@ same date another begins conflicts for that date.
 CLI (argument parsing and output)
             |
             v
-ReservationService (availability, capacity, cancellation, logging)
+ReservationService (availability, per-day capacity, cancellation, logging)
        /                 \
       v                   v
 ItemRepository       ReservationRepository
@@ -32,44 +47,58 @@ and the CLI only parses arguments and formats output.
 
 ## Use cases
 
-1. **Check availability:** Resolve the item, validate the date range, find
-   active reservations overlapping the requested range, and return stock minus
-   the peak reserved quantity. This is the number of units available for the
-   entire requested range.
-2. **Reserve equipment:** Resolve the item; validate identity, dates, and
-   positive quantity; compute peak overlapping demand; reject if requested
-   units exceed the remaining stock; persist an active reservation.
-3. **Cancel reservation:** Resolve an existing reservation, reject repeat
-   cancellation, persist the cancelled state, and stop counting it against
-   capacity.
-4. **Restart:** On first launch, copy `items.csv` to `data/items.csv`; load that
-   inventory and `data/reservations.csv` on subsequent launches.
+### Reserve equipment
 
-## Date and quantity rules
+- **Preconditions:** Item exists; user/item IDs are nonblank; quantity is a
+  positive integer no greater than total stock; dates are present and
+  `endDate >= startDate`.
+- **Success:** If requested quantity plus existing active demand fits stock on
+  every inclusive day, persist an ACTIVE reservation and return its ID.
+- **Failures:** Unknown item; blank identity; zero/negative or over-stock
+  quantity; invalid dates; insufficient stock, reporting the first conflicting
+  date; repository persistence error.
 
-Overlap is `existing.start <= requested.end && requested.start <= existing.end`.
-This is inclusive on both ends. Reservation quantity and inventory quantity
-must be positive. A reservation's quantity cannot exceed total inventory or
-the minimum available capacity across its date range.
+### Check availability
 
-## Concurrency and durability
+- **Preconditions:** Item exists; both dates are present and `endDate >=
+  startDate`.
+- **Success:** Return the minimum number of free units over the entire
+  inclusive range, not just the value on its first day.
+- **Failures:** Unknown item; invalid/missing date; repository read error.
+
+### Cancel reservation
+
+- **Preconditions:** Reservation exists and is ACTIVE.
+- **Success:** Persist status CANCELLED; all later capacity checks stop counting
+  its quantity.
+- **Failures:** Unknown reservation; already cancelled; repository write error.
+
+## Date, quantity, and status rules
+
+For inclusive ranges, two reservations overlap when
+`newStart <= existingEnd AND newEnd >= existingStart`. Thus days 2-6 and 6-9
+conflict on day 6. Quantity zero or less and a reversed date range are refused
+before persistence. Cancelled reservations remain for the audit trail but are
+excluded from every capacity calculation.
+
+## Persistence
+
+On first startup, `items.csv` seeds `data/items.csv`. Active and cancelled
+reservations are stored in `data/reservations.csv`. Writes use a temporary
+sibling file and atomic replacement where supported. This avoids partial-file
+writes but is not a cross-file transaction or backup strategy.
+
+## Concurrency limits
 
 `ReservationService` synchronizes each operation on its instance, so callers
 sharing one service instance in a single JVM cannot race capacity checks and
-writes. This is not a multi-process lock: two independent application
-processes can read stale state and overbook. Deployments requiring multiple
-processes should replace the CSV adapter with a transactional database and
-enforce capacity under a database transaction/lock.
-
-CSV writes use a temporary sibling file and atomic replacement where the file
-system supports it. A non-atomic replacement fallback is used if atomic moves
-are unsupported. This protects against partially written files but is not a
-cross-file transaction or backup strategy.
+writes. This is not a multi-process lock: independent processes can read stale
+state and overbook. Multi-process deployments require a transactional database
+and capacity checks under a database transaction/lock.
 
 ## Release notes
 
-### 1.0.0
-- Added Java 17 domain and service layers, CSV-backed inventory and reservation
-  repositories, CLI commands, and JUnit 5 boundary tests.
-- Established inclusive ISO date ranges and single-JVM synchronization as
-  explicit project conventions.
+### 1.1.0
+- Aligned the seed and usage examples with the CareerSwami inventory and
+  required microphone day-6 partial-overlap refusal.
+- Added conflict-date reporting and documented all operation failure paths.
