@@ -35,11 +35,8 @@ public record Reservation(
     }
 
     public boolean overlaps(LocalDate requestedStart, LocalDate requestedEnd) {
+        // Inclusive overlap is requestedStart <= endDate AND requestedEnd >= startDate.
         return !endDate.isBefore(requestedStart) && !startDate.isAfter(requestedEnd);
-    }
-
-    public boolean overlaps(Reservation other) {
-        return overlaps(other.startDate, other.endDate);
     }
 
     public Reservation cancel() {
