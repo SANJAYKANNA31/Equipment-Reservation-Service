@@ -1,0 +1,4 @@
+requirement,design_decision,implementation,verification
+"Separate business rules from I/O","Domain, service, repository, and CLI layers","src/main/java/com/internship/equipment/","Layers compiled by Maven package"
+"Define date overlap convention","Inclusive ranges; shared end/start date overlaps","Reservation.overlaps","touchingBoundariesOverlapUnderInclusiveConvention passed"
+"Document use cases and architecture","Layered architecture and use-case flows","docs/ARCHITECTURE.md","Architecture and use cases documented"

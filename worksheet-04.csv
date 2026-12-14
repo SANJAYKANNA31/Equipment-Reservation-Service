@@ -1,0 +1,13 @@
+test_case,scenario,expected_result,actual_result,status
+"Successful single reservation","Reserve 1 projector unit","Reservation is stored","Passed: createsSuccessfulReservation","PASS"
+"Non-overlapping reservations","Reserve disjoint date ranges","Both reservations accepted","Passed: acceptsNonOverlappingReservationsOnSameItem","PASS"
+"Touching date boundary","End date equals next start date","Ranges overlap inclusively","Passed: touchingBoundariesOverlapUnderInclusiveConvention","PASS"
+"Concurrent overlap within stock","Total overlapping quantity is within stock","Reservation accepted","Passed: acceptsConcurrentOverlappingReservationsWithinStock","PASS"
+"Overbooking","Overlapping quantity exceeds stock","InsufficientAvailabilityException","Passed: rejectsOverbooking and concurrentCallsCannotOverbookStock","PASS"
+"Invalid quantity and dates","Zero/negative quantity or reversed dates","Descriptive domain exception","Passed: rejectsZeroAndNegativeQuantities and rejectsEndDateBeforeStartDate","PASS"
+"Unknown item","Reserve unavailable item ID","ItemNotFoundException","Passed: rejectsUnknownItemId","PASS"
+"Cancellation restores stock","Cancel active reservation","Available quantity increases","Passed: cancellationRestoresAvailability","PASS"
+"Duplicate cancellation","Cancel already cancelled reservation","ReservationAlreadyCancelledException","Passed: duplicateCancellationIsReported","PASS"
+"Persistence across restart","Recreate file repositories","Saved reservation remains available","Passed: fileRepositoryStateSurvivesRecreation","PASS"
+"Invalid blank identity","Create reservation with blank user ID","InvalidReservationException","Passed: rejectsBlankUserId","PASS"
+"Inclusive availability","Query date covered by reservation","Stock availability reflects reservation","Passed: availability assertions in reservation and overlap tests","PASS"

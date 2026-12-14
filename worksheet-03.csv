@@ -1,0 +1,5 @@
+operation,input,expected_behavior,verification
+"checkAvailability","item ID, ISO start date, ISO end date","Return units available for every day in range; unknown item rejected","JUnit tests passed; CLI demo returned Available units: 0"
+"reserve","item ID, user ID, ISO dates, positive quantity","Persist accepted reservation; reject capacity conflicts","CLI created reservation de359c7d-5994-4035-aa15-fa2e2c747ec7; overbooking rejected"
+"cancel","reservation ID","Persist cancelled status and release capacity","Cancellation restore and duplicate-cancel tests passed"
+"CLI","availability, reserve, cancel, list-items, list-reservations","Argument-driven commands with readable output","All commands documented; availability/reserve/list exercised"

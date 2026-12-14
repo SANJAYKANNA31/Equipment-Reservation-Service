@@ -1,0 +1,6 @@
+handover_item,location,completion,verification
+"Build and run instructions","README.md","Complete","mvn package succeeded; CLI launched"
+"Architecture and release notes","docs/ARCHITECTURE.md","Complete","Design, limits, and 1.0.0 notes documented"
+"Demo walkthrough","README.md","Complete","Reservation accepted and overlapping request rejected in CLI"
+"File index","file-index.csv","Complete","Source, docs, and worksheets indexed"
+"Evidence record","evidence-log.csv","Complete","Build, tests, and CLI outputs recorded from actual runs"

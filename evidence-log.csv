@@ -1,0 +1,6 @@
+evidence_id,date,command_or_action,expected_result,actual_result,status,related_file
+E001,2026-12-14,"mvn package","Build succeeds and tests pass","BUILD SUCCESS; 13 tests run, 0 failures, 0 errors, 0 skipped","PASS","target/surefire-reports/com.internship.equipment.ReservationServiceTest.txt"
+E002,2026-12-14,"mvn exec:java -Dexec.args=reserve projector-01 demo-user 2026-12-20 2026-12-22 2","Reservation accepted","Reservation created: de359c7d-5994-4035-aa15-fa2e2c747ec7 (ACTIVE, quantity=2); exit 0","PASS","data/reservations.csv"
+E003,2026-12-14,"mvn exec:java -Dexec.args=reserve projector-01 another-user 2026-12-22 2026-12-24 1","Overlapping overbooking rejected","Insufficient availability: requested 1, available 0; CLI exit 1","PASS","src/main/java/com/internship/equipment/service/ReservationService.java"
+E004,2026-12-14,"mvn exec:java -Dexec.args=availability projector-01 2026-12-20 2026-12-22","No units available during full requested range","Available units: 0; exit 0","PASS","src/main/java/com/internship/equipment/service/ReservationService.java"
+E005,2026-12-14,"mvn exec:java -Dexec.args=list-reservations","Persisted reservation is listed","Reservation de359c7d-5994-4035-aa15-fa2e2c747ec7 persisted as ACTIVE in data/reservations.csv; exit 0","PASS","data/reservations.csv"

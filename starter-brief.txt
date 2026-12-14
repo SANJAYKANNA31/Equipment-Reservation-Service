@@ -1,0 +1,35 @@
+Equipment Reservation Service - Project Baseline
+
+The original workspace did not contain a starter brief, inventory, file index,
+evidence log, or worksheets. This brief is therefore the documented baseline
+created for the internship project at the user's direction; it is not a
+transcription of previously supplied requirements.
+
+Conventions
+- Java 17 and Maven; package root com.internship.equipment.
+- Dates use ISO-8601 LocalDate format: YYYY-MM-DD.
+- Inventory CSV header: item_id,name,total_quantity.
+- Reservation date ranges are inclusive. If one reservation ends on a date
+  another begins, they overlap on that date.
+- Quantities are positive whole units. A reservation is accepted only when
+  every day in its inclusive range has sufficient stock.
+- A cancelled reservation does not consume stock; cancellation is not
+  repeatable and is reported as a domain error.
+- IDs and names are nonblank. CSV values are quoted/escaped using standard
+  doubled-quote CSV rules; line breaks in values are not supported.
+- The application creates data/items.csv from the root inventory on first
+  startup and persists reservations in data/reservations.csv.
+- The service synchronizes operations within one service instance (single JVM).
+  File repositories make no multi-process locking guarantee.
+
+Starter inventory
+See items.csv. Edit that file before first launch to customize the sample
+inventory. Existing data/items.csv is intentionally not overwritten.
+
+Project layout
+- src/main/java: domain, repository, service, and CLI layers
+- src/test/java: JUnit 5 boundary and restart-persistence tests
+- docs/ARCHITECTURE.md: use cases, architecture, concurrency, and release notes
+- data/: runtime CSV persistence, created on first CLI execution
+- worksheet-01.csv through worksheet-06.csv and evidence-log.csv: milestone
+  records with headers established for this project baseline
